@@ -1,0 +1,12 @@
+node_modules/
+.wrangler/
+dist/
+
+# Local secrets (ADMIN_TOKEN etc.)
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env
+.env.*
+
+.DS_Store

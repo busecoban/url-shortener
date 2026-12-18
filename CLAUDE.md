@@ -6,12 +6,12 @@ This file gives Claude Code guidance for working in this repository.
 
 url-shortener is a personal URL shortener: short, memorable links that anyone can open, while only the admin can create them. It runs on Cloudflare Workers as a public portfolio project. See SPEC.md for the full specification.
 
-There is no code yet. The next step is PLAN.md, written in plan mode from SPEC.md.
+The work follows the steps in PLAN.md. Step 1 (project scaffold) is in place.
 
 ### Planned stack (from SPEC.md)
 - TypeScript with Hono on Cloudflare Workers
 - Cloudflare D1 (SQLite) for storage: one `links` table (`slug`, `url`, `clicks`, `created_at`)
-- Vitest with `@cloudflare/vitest-pool-workers` for tests
+- Vitest with `@cloudflare/vitest-plugin` for tests (the renamed successor of `@cloudflare/vitest-pool-workers`)
 - Wrangler for local dev and deploy to `*.workers.dev`; admin token stored as the `ADMIN_TOKEN` secret
 
 ### Planned routes
@@ -21,7 +21,13 @@ There is no code yet. The next step is PLAN.md, written in plan mode from SPEC.m
 - `GET /:slug` 302 redirect to the long URL and click count increment; 404 page for unknown slugs
 
 ### Commands
-None yet. Add the dev, test and deploy commands here once the project is scaffolded.
+- `npm install`: install dependencies
+- `npm run dev`: run locally with Wrangler at http://localhost:8787
+- `npm test`: run the Vitest suite once in the Workers runtime
+- `npm run test:watch`: run the tests in watch mode
+- `npm run typecheck`: type-check with `tsc --noEmit`
+- `npm run cf-typegen`: regenerate `worker-configuration.d.ts` after changing `wrangler.toml`
+- `npm run deploy`: deploy with `wrangler deploy` (ask Buse first)
 
 ## Rules
 - Read SPEC.md first.

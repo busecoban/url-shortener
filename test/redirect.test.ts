@@ -63,7 +63,7 @@ describe("GET /:slug", () => {
     expect(html).not.toContain("missing");
   });
 
-  it.each(["/a.b", `/${"x".repeat(33)}`, "/admin", "/%3Cscript%3E"])(
+  it.each(["/a.b", `/${"x".repeat(33)}`, "/assets", "/%3Cscript%3E"])(
     "shows the 404 page for the invalid or reserved slug %s",
     async (path) => {
       const response = await visit(path);

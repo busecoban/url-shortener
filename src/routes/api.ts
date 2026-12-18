@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { requireAdmin } from "../auth";
-import { type Link, insertLink } from "../db";
+import { type Link, insertLink, listLinks } from "../db";
 import { generateSlug } from "../slug";
 import { isValidSlug, isValidUrl } from "../validation";
 
@@ -9,8 +9,19 @@ export const MAX_SLUG_ATTEMPTS = 5;
 
 const api = new Hono<{ Bindings: Env }>();
 
+// The full short link for a slug, on the same origin the request came to.
+function shortUrlFor(requestUrl: string, slug: string): string {
+  return `${new URL(requestUrl).origin}/${slug}`;
+}
+
 // Every /api route needs the admin token, checked before the body is read.
 api.use("*", requireAdmin);
+
+// List all links, newest first, each with its full short URL.
+api.get("/links", async (c) => {
+  const links = await listLinks(c.env.DB);
+  return c.json({ links: links.map((link) => ({ ...link, shortUrl: shortUrlFor(c.req.url, link.slug) })) });
+});
 
 // Create a short link. Body: { url, slug? }. An empty slug means "pick one for me".
 api.post("/links", async (c) => {
@@ -50,8 +61,7 @@ api.post("/links", async (c) => {
     }
   }
 
-  const shortUrl = `${new URL(c.req.url).origin}/${link.slug}`;
-  return c.json({ ...link, shortUrl }, 201);
+  return c.json({ ...link, shortUrl: shortUrlFor(c.req.url, link.slug) }, 201);
 });
 
 // Tries a few random slugs. Returns null if every one was already taken.

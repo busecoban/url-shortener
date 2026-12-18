@@ -31,7 +31,7 @@ A personal URL shortener for Buse: short, memorable links that anyone can open, 
 
 Validation rules:
 - `url` must be an absolute `http` or `https` URL.
-- `slug` matches `^[a-zA-Z0-9_-]{1,32}$` and is not reserved (`admin`, `api`, `assets`, `favicon.ico`).
+- `slug` matches `^[a-zA-Z0-9_-]{1,32}$` and is not reserved (`admin`, `api`, `assets`, `favicon.ico`, `health`), compared case-insensitively.
 - A slug that already exists returns `409 Conflict`.
 - The click counter stores no IP address or personal data.
 

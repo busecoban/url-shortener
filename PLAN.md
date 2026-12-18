@@ -24,7 +24,7 @@ plan → code → test-runner → reviewer.
 - **Test:** `wrangler d1 migrations apply --local` runs without errors. Tests apply the migrations and check an insert → get → increment → list cycle.
 
 ### 3. Validation and slug generation
-- **What:** Pure functions. `url` must be an absolute `http`/`https` URL. `slug` matches `^[a-zA-Z0-9_-]{1,32}$` and is not reserved (`admin`, `api`, `assets`, `favicon.ico`). Random 6-character slugs are generated with `crypto.getRandomValues`.
+- **What:** Pure functions. `url` must be an absolute `http`/`https` URL. `slug` matches `^[a-zA-Z0-9_-]{1,32}$` and is not reserved (`admin`, `api`, `assets`, `favicon.ico`, `health`), compared case-insensitively. Random 6-character slugs are generated with `crypto.getRandomValues`.
 - **Files:** `src/validation.ts`, `src/slug.ts`, `test/validation.test.ts`, `test/slug.test.ts`
 - **Test:** Unit tests only: valid and invalid URLs (`ftp://`, relative URLs, `javascript:`), reserved slugs, slug length and character set.
 
@@ -34,7 +34,7 @@ plan → code → test-runner → reviewer.
 - **Test:** No token → `401`, wrong token → `401`, correct token → reaches a protected test route.
 
 ### 5. `POST /api/links` (create link)
-- **What:** Combines steps 2-4. Body: `{ url, slug? }`. Success returns `201` with the short link. Invalid input → `400`, existing slug → `409`, missing or wrong token → `401`. Retries a few times if a random slug collides.
+- **What:** Combines steps 2-4. Body: `{ url, slug? }`. Success returns `201` with the short link. Invalid input → `400`, existing slug → `409`, missing or wrong token → `401`. Retries a few times if a random slug collides. Stores the normalized `new URL(url).href`, because `new URL()` accepts and strips leading or trailing spaces.
 - **Files:** `src/routes/api.ts`, `src/index.ts`, `test/create-link.test.ts`
 - **Test:** An integration test for each status code. Manual: `curl -X POST -H "Authorization: Bearer ..." -H "Content-Type: application/json" -d '{"url":"https://example.com","slug":"cv"}' localhost:8787/api/links`.
 

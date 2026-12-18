@@ -20,7 +20,7 @@ plan → code → test-runner → reviewer.
 
 ### 2. D1 database and `links` table
 - **What:** D1 binding, migration for the `links` table (`slug` primary key, `url`, `clicks` default 0, `created_at`), and a small data access layer: `insertLink`, `getLink`, `listLinks`, `incrementClicks`.
-- **Files:** `migrations/0001_create_links.sql`, `wrangler.toml` (binding), `src/db.ts`, `test/db.test.ts`
+- **Files:** `migrations/0001_create_links.sql`, `wrangler.toml` (binding), `src/db.ts`, `test/db.test.ts`, `vitest.config.ts` (migrations for tests), `test/apply-migrations.ts`, `test/env.d.ts`, `worker-configuration.d.ts` (regenerated)
 - **Test:** `wrangler d1 migrations apply --local` runs without errors. Tests apply the migrations and check an insert → get → increment → list cycle.
 
 ### 3. Validation and slug generation

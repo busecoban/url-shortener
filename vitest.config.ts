@@ -10,7 +10,11 @@ export default defineConfig(async () => {
       cloudflareTest({
         wrangler: { configPath: "./wrangler.toml" },
         miniflare: {
-          bindings: { TEST_MIGRATIONS: migrations },
+          bindings: {
+            TEST_MIGRATIONS: migrations,
+            // Fake token for tests only. The real one lives in .dev.vars and Cloudflare secrets.
+            ADMIN_TOKEN: "test-admin-token-0123456789abcdefghij",
+          },
         },
       }),
     ],

@@ -30,7 +30,7 @@ plan → code → test-runner → reviewer.
 
 ### 4. Admin auth middleware
 - **What:** Hono middleware that compares the `Authorization: Bearer <token>` header with the `ADMIN_TOKEN` secret using a timing-safe comparison. The local token lives in `.dev.vars` (gitignored) and follows the same rule: random, at least 32 characters.
-- **Files:** `src/auth.ts`, `test/auth.test.ts`, `.dev.vars.example`
+- **Files:** `src/auth.ts`, `test/auth.test.ts`, `.dev.vars.example`, `wrangler.toml` (secret name), `vitest.config.ts` (fake test token), `worker-configuration.d.ts` (regenerated)
 - **Test:** No token → `401`, wrong token → `401`, correct token → reaches a protected test route.
 
 ### 5. `POST /api/links` (create link)

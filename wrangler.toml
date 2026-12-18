@@ -9,3 +9,8 @@ binding = "DB"
 database_name = "url-shortener"
 database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "migrations"
+
+# Secret names only, never values. Locally they come from .dev.vars
+# (see .dev.vars.example), in production from `wrangler secret put`.
+[secrets]
+required = ["ADMIN_TOKEN"]

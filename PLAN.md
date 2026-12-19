@@ -54,7 +54,7 @@ plan → code → test-runner → reviewer.
 - **Test:** `GET /` → `200` and contains the GitHub link. Also test that `/admin` and `/api` are not caught by the `/:slug` route.
 
 ### 9. README and deploy
-- **What:** README (what it does, how to run it locally, how to deploy). Then create the remote D1 database, `wrangler d1 migrations apply --remote`, `wrangler secret put ADMIN_TOKEN` (random, at least 32 characters), `wrangler deploy`. Ask Buse before any deploy or push.
+- **What:** README (what it does, how to run it locally, how to deploy). Then create the remote D1 database, `wrangler d1 migrations apply --remote`, first `wrangler deploy --secrets-file <gitignored file>` with `ADMIN_TOKEN` (random, at least 32 characters; a new Worker with a required secret cannot be deployed without it, and `wrangler secret put` only works once the Worker exists). Ask Buse before any deploy or push.
 - **Optional:** put Cloudflare Access in front of `/admin` and `/api/*` (free for a single user, set up in the Cloudflare dashboard, no code). Access then asks for an email login first, and the admin token stays as a second layer.
 - **Files:** `README.md`, `wrangler.toml` (remote `database_id`)
 - **Test:** Smoke test on the live `*.workers.dev` URL: landing page loads, create without token returns `401`, a link is created, the redirect works, the click count goes up.

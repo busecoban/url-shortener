@@ -4,11 +4,11 @@
 A personal URL shortener for Buse: short, memorable links that anyone can open, with link creation kept private, deployed on the edge as a public portfolio project.
 
 ## MVP features
-- [ ] **Create short link (admin only):** a form and a `POST /api/links` endpoint protected by an admin token. Takes a long URL and an optional custom slug; without one, it generates a random 6-character slug.
-- [ ] **Redirect:** `GET /:slug` answers with a `302` redirect to the long URL, or a friendly 404 page if the slug does not exist.
-- [ ] **Click counter:** every redirect increments the link's click count, without slowing the redirect down.
-- [ ] **Admin link list:** a page listing all links with their slug, long URL, creation date and click count.
-- [ ] **Public landing page:** `/` explains what the project is, how it is built, and links to the GitHub repo and a demo short link.
+- [x] **Create short link (admin only):** a form and a `POST /api/links` endpoint protected by an admin token. Takes a long URL and an optional custom slug; without one, it generates a random 6-character slug.
+- [x] **Redirect:** `GET /:slug` answers with a `302` redirect to the long URL, or a friendly 404 page if the slug does not exist.
+- [x] **Click counter:** every redirect increments the link's click count, without slowing the redirect down.
+- [x] **Admin link list:** a page listing all links with their slug, long URL, creation date and click count.
+- [x] **Public landing page:** `/` explains what the project is, how it is built, and links to the GitHub repo and a demo short link.
 
 ## Out of scope
 - Link creation by visitors, user accounts and login (v2 candidate)

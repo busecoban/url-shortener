@@ -6,17 +6,19 @@ This file gives Claude Code guidance for working in this repository.
 
 url-shortener is a personal URL shortener: short, memorable links that anyone can open, while only the admin can create them. It runs on Cloudflare Workers as a public portfolio project. See SPEC.md for the full specification.
 
-The work follows the steps in PLAN.md. Step 1 (project scaffold) is in place.
+The MVP is finished: all nine steps in PLAN.md are done, and the app is live at https://url-shortener.busecoban.workers.dev. Out-of-scope ideas are listed in SPEC.md.
 
-### Planned stack (from SPEC.md)
+### Stack
 - TypeScript with Hono on Cloudflare Workers
 - Cloudflare D1 (SQLite) for storage: one `links` table (`slug`, `url`, `clicks`, `created_at`)
 - Vitest with `@cloudflare/vitest-plugin` for tests (the renamed successor of `@cloudflare/vitest-pool-workers`)
 - Wrangler for local dev and deploy to `*.workers.dev`; admin token stored as the `ADMIN_TOKEN` secret
 
-### Planned routes
+### Routes
 - `/` public landing page
-- `/admin` admin form and link list (admin token required)
+- `/health` returns `ok`
+- `/admin` admin page; its link data comes from the token-protected API
+- `GET /api/links` list all links (admin token required)
 - `POST /api/links` create a link (admin token required)
 - `GET /:slug` 302 redirect to the long URL and click count increment; 404 page for unknown slugs
 

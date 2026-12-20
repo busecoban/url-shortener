@@ -110,6 +110,7 @@ Every query uses bound parameters (`?`), never string concatenation.
 - **Admin page:** the HTML is public but holds no data; everything is fetched from `/api` with the token. The token lives in `sessionStorage` (this tab only, cleared on Lock or when the tab closes), never in `localStorage`. API data is written with `textContent`, never as HTML.
 - **Security headers on `/admin`:** a Content Security Policy that only allows the page's own nonce-tagged script and style and only talks to its own origin, plus `X-Frame-Options: DENY` and `Referrer-Policy: no-referrer`.
 - **Input rules:** only `http`/`https` URLs (no `javascript:` or `data:`), slugs limited to `^[a-zA-Z0-9_-]{1,32}$`, and the app's own paths (`admin`, `api`, `assets`, `favicon.ico`, `health`) reserved in any letter case.
+- **Rate limiting:** `/api` allows 20 requests a minute per IP, checked before the token, so wrong guesses count too and brute-forcing the token is slow. Short links allow 100 visits a minute per IP, so one client cannot flood the click counter. If the limiter itself fails, requests go through (fail open).
 - **Privacy:** the click counter stores a number only, no IP address, user agent or other personal data. The 404 page never echoes the requested slug.
 
 ## Run it locally
@@ -156,6 +157,7 @@ All `/api` routes need `Authorization: Bearer <ADMIN_TOKEN>`. Without it they re
 | `400` | Invalid JSON, a URL that is not absolute `http`/`https`, or an invalid slug. |
 | `401` | Missing or wrong token. |
 | `409` | The slug already exists. |
+| `429` | Too many requests from this IP (over 20 `/api` requests a minute). The `Retry-After` header says how many seconds to wait. |
 | `500` | `ADMIN_TOKEN` is missing or shorter than 32 characters, or no free random slug was found after 5 tries. |
 
 Slugs match `^[a-zA-Z0-9_-]{1,32}$`, are case-sensitive, and cannot be `admin`, `api`, `assets`, `favicon.ico` or `health` (in any letter case).

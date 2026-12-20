@@ -41,7 +41,7 @@ Validation rules:
 ### Option A: TypeScript + Cloudflare Workers (chosen)
 - **Language / framework:** TypeScript with Hono (a small, Express-like router built for the edge)
 - **Database:** Cloudflare D1 (SQLite at the edge)
-- **Tests:** Vitest with `@cloudflare/vitest-pool-workers` (tests run in the real Workers runtime)
+- **Tests:** Vitest with `@cloudflare/vitest-plugin` (formerly `@cloudflare/vitest-pool-workers`; tests run in the real Workers runtime)
 - **Deploy:** `wrangler deploy` to a free `*.workers.dev` subdomain; admin token stored with `wrangler secret put ADMIN_TOKEN`
 - **Pros:** TypeScript is one of the most in-demand languages in the industry; the project directly teaches edge architecture and deploy, the two learning goals; free tier is enough; redirects are fast worldwide.
 - **Cons:** Workers is not plain Node.js, so some npm packages do not run; D1 and Wrangler are Cloudflare-specific.

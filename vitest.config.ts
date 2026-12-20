@@ -15,6 +15,12 @@ export default defineConfig(async () => {
             // Fake token for tests only. The real one lives in .dev.vars and Cloudflare secrets.
             ADMIN_TOKEN: "test-admin-token-0123456789abcdefghij",
           },
+          // High limits, so the other test files never hit them. test/rate-limit.test.ts
+          // checks the 429 path with a fake limiter instead.
+          ratelimits: {
+            API_RATE_LIMITER: { namespace_id: "1001", simple: { limit: 10_000, period: 60 } },
+            REDIRECT_RATE_LIMITER: { namespace_id: "1002", simple: { limit: 10_000, period: 60 } },
+          },
         },
       }),
     ],

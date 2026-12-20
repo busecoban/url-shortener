@@ -1,12 +1,14 @@
 import { Hono } from "hono";
 import { getLink, incrementClicks } from "../db";
+import { rateLimit } from "../rate-limit";
 import { isValidSlug } from "../validation";
 import { notFoundPage } from "../views/not-found";
 
 const redirect = new Hono<{ Bindings: Env }>();
 
-// Send visitors of a short link to its long URL.
-redirect.get("/:slug", async (c) => {
+// Send visitors of a short link to its long URL. Rate limited, so one client
+// cannot inflate click counts or flood the database with lookups.
+redirect.get("/:slug", rateLimit("REDIRECT_RATE_LIMITER", "text"), async (c) => {
   const slug = c.req.param("slug");
   const link = isValidSlug(slug) ? await getLink(c.env.DB, slug) : null;
   if (!link) {

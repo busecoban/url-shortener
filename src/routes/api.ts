@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { requireAdmin } from "../auth";
 import { type Link, insertLink, listLinks } from "../db";
+import { rateLimit } from "../rate-limit";
 import { generateSlug } from "../slug";
 import { isValidSlug, isValidUrl } from "../validation";
 
@@ -14,6 +15,9 @@ function shortUrlFor(requestUrl: string, slug: string): string {
   return `${new URL(requestUrl).origin}/${slug}`;
 }
 
+// Every /api route is rate limited first, so wrong tokens count too and the
+// token cannot be guessed by trying many values quickly.
+api.use("*", rateLimit("API_RATE_LIMITER", "json"));
 // Every /api route needs the admin token, checked before the body is read.
 api.use("*", requireAdmin);
 

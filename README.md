@@ -10,7 +10,7 @@ Live: https://url-shortener.busecoban.workers.dev · demo link: https://url-shor
 
 **Why:** it is a portfolio project with two learning goals, edge architecture and deploying a real service. Cloudflare Workers runs the code in data centers close to each visitor, and D1 gives it a SQLite database at the edge, all on the free tier.
 
-**Scope:** link creation is admin-only, so there are no user accounts, no rate limiting and no detailed analytics. Editing or deleting links happens with `wrangler d1 execute`. The full specification is in [SPEC.md](SPEC.md), and [PLAN.md](PLAN.md) lists the nine steps it was built in, each one planned, coded, tested and reviewed before its commit.
+**Scope:** link creation is admin-only, so there are no user accounts and no detailed analytics. API requests and short link visits are rate limited per client IP. Editing or deleting links happens with `wrangler d1 execute`. The full specification is in [SPEC.md](SPEC.md), and [PLAN.md](PLAN.md) lists the nine MVP steps it was built in, plus later steps such as rate limiting, each one planned, coded, tested and reviewed before its commit.
 
 ## How a URL shortener works
 
@@ -30,6 +30,7 @@ A URL shortener is a lookup table with a redirect in front of it.
 - **Admin page:** `/admin` creates links (custom slug or a random 6-character one) and lists them with their click counts.
 - **Admin API:** `POST /api/links` and `GET /api/links`, protected by a bearer token.
 - **Landing page:** `/` explains the project.
+- **Rate limiting:** per client IP, at most 20 `/api` requests and 100 short link visits a minute; over that, `429 Too Many Requests`. Uses Cloudflare's [rate limiting binding](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/); the IP is never stored.
 
 ## Tech stack
 
@@ -48,8 +49,8 @@ Browser ──► Cloudflare edge ──► Worker (Hono app, src/index.ts)
             /            ─────────►│ landing page (static HTML)
             /health      ─────────►│ "ok"
             /admin       ─────────►│ admin page (static HTML + script, strict CSP)
-            /api/*       ─────────►│ requireAdmin ──► create or list links ──► D1
-            /:slug       ─────────►│ look up slug in D1 ──► 302 to the long URL
+            /api/*       ─────────►│ rate limit ──► requireAdmin ──► create or list links ──► D1
+            /:slug       ─────────►│ rate limit ──► look up slug in D1 ──► 302 to the long URL
                                    │        └─ after the response: clicks + 1 (waitUntil)
             anything else ────────►│ 404 page
 ```
@@ -68,11 +69,12 @@ src/
   views/            HTML for the landing, admin and 404 pages
   db.ts             data access: insertLink, getLink, listLinks, incrementClicks
   auth.ts           requireAdmin bearer-token middleware
+  rate-limit.ts     per-IP rate limiting middleware (429 over the limit)
   validation.ts     URL and slug rules, reserved slugs
   slug.ts           random 6-character slug generator
 migrations/         D1 schema (SQL), applied with wrangler d1 migrations apply
 test/               Vitest suites, one per feature, run in the Workers runtime
-wrangler.toml       Worker config: D1 binding and the required ADMIN_TOKEN secret
+wrangler.toml       Worker config: D1 binding, rate limits and the required ADMIN_TOKEN secret
 ```
 
 ### How a request flows

@@ -9,10 +9,11 @@ A personal URL shortener for Buse: short, memorable links that anyone can open, 
 - [x] **Click counter:** every redirect increments the link's click count, without slowing the redirect down.
 - [x] **Admin link list:** a page listing all links with their slug, long URL, creation date and click count.
 - [x] **Public landing page:** `/` explains what the project is, how it is built, and links to the GitHub repo and a demo short link.
+- [x] **Rate limiting:** each client IP may make at most 20 `/api` requests and 100 short link visits per minute; over that, the app answers `429 Too Many Requests` with `Retry-After` (JSON for `/api`, plain text for short links). This slows down admin token guessing and click flooding. It uses Cloudflare's rate limiting binding, which counts per data center and approximately, and the IP is never stored.
 
 ## Out of scope
 - Link creation by visitors, user accounts and login (v2 candidate)
-- Rate limiting, spam and phishing protection (only needed once creation is public)
+- Spam and phishing protection (only needed once creation is public)
 - Detailed analytics: country, referrer, device, charts
 - Editing or deleting links from the UI (use `wrangler d1 execute` if needed)
 - Custom domain (start on the free `*.workers.dev` subdomain)
@@ -58,6 +59,6 @@ Validation rules:
 - The app is live on `*.workers.dev`, and the landing page is publicly reachable.
 - Buse can create a link from `/admin` with and without a custom slug; requests without the token get `401`.
 - Short links redirect correctly, unknown slugs show the 404 page, and click counts go up.
-- Tests cover slug generation, validation, auth, redirect and the click counter, and they all pass.
+- Tests cover slug generation, validation, auth, redirect, the click counter and rate limiting, and they all pass.
 - The repo is on GitHub with a README (what it does, how to run it locally, how to deploy).
 - Buse uses it for one week and shares at least 5 real short links.

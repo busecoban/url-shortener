@@ -58,3 +58,10 @@ plan → code → test-runner → reviewer.
 - **Optional:** put Cloudflare Access in front of `/admin` and `/api/*` (free for a single user, set up in the Cloudflare dashboard, no code). Access then asks for an email login first, and the admin token stays as a second layer.
 - **Files:** `README.md`, `wrangler.toml` (remote `database_id`)
 - **Test:** Smoke test on the live `*.workers.dev` URL: landing page loads, create without token returns `401`, a link is created, the redirect works, the click count goes up.
+
+## After the MVP
+
+### 10. Rate limiting
+- **What:** Two Cloudflare rate limiting bindings (`[[ratelimits]]` in `wrangler.toml`), keyed by the client IP from `CF-Connecting-IP`: `API_RATE_LIMITER` (20 requests per 60 s) runs before `requireAdmin` on every `/api` route, so wrong tokens count too; `REDIRECT_RATE_LIMITER` (100 per 60 s) runs on `GET /:slug` before the lookup and the click count. Over the limit: `429` with `Retry-After: 60`; `/api` answers with a JSON `error` (the admin page already shows it), short links with plain text for browser visitors. If the limiter itself fails, the request goes through (fail open) and the error is logged. `/`, `/health` and `/admin` are not limited.
+- **Files:** `src/rate-limit.ts`, `src/routes/api.ts`, `src/routes/redirect.ts`, `wrangler.toml`, `worker-configuration.d.ts` (regenerated), `vitest.config.ts` (high limits so other tests never hit them), `test/rate-limit.test.ts`, `SPEC.md`, `README.md`
+- **Test:** Middleware tests with a fake limiter (allowed, 429 with `Retry-After` as JSON and as text, IP key, missing IP, limiter failure), and route tests on the real app (429 on `/api` and `/:slug`, no link stored and no click counted when blocked, limit checked before the token, unlimited pages). Manual after deploy: `for i in $(seq 25); do curl -s -o /dev/null -w "%{http_code}\n" <app>/api/links; done` ends with `429`.
